@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Track dungeon loot and split its value evenly among party members.">
+  <title>Dungeon Loot Splitter</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Dungeon Loot Splitter</h1>
+  </header>
+
+  <main>
+    <section>
+      <h2>Party Setup</h2>
+
+      <label for="partySize">Number of Party Members:</label>
+      <input id="partySize" type="number" min="1" step="1" required
+             aria-describedby="partyMessage">
+      <p id="partyMessage" aria-live="polite"></p>
+    </section>
+
+    <section>
+      <h2>Add Loot</h2>
+
+      <!-- JavaScript shows validation messages directly below the form. -->
+      <form id="lootForm" novalidate>
+        <div class="field">
+          <label for="lootName">Loot Name:</label>
+          <input id="lootName" type="text" required>
+        </div>
+
+        <div class="field">
+          <label for="lootValue">Loot Value:</label>
+          <input id="lootValue" type="number" min="0" step="0.01" required>
+        </div>
+
+        <div class="field">
+          <label for="quantity">Quantity:</label>
+          <input id="quantity" type="number" min="1" step="1" value="1" required>
+        </div>
+
+        <button type="submit">Add Loot</button>
+      </form>
+
+      <p id="lootError" class="error" role="alert"></p>
+    </section>
+
+    <section>
+      <h2>Loot List</h2>
+
+      <p id="noLootMessage">No loot added</p>
+
+      <div id="tableContainer" class="table-container hidden">
+        <table aria-label="Current loot">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Value</th>
+              <th scope="col">Quantity</th>
+              <th scope="col">Remove</th>
+            </tr>
+          </thead>
+          <tbody id="lootRows"></tbody>
+        </table>
+      </div>
+
+      <p id="runningTotalRow" class="amount hidden">
+        Total Loot: $<span id="runningTotal"></span>
+      </p>
+    </section>
+
+    <section>
+      <h2>Split Loot</h2>
+
+      <button id="splitButton" type="button" disabled>Split Loot</button>
+
+      <div aria-live="polite" aria-atomic="true">
+        <div id="splitResults" class="hidden">
+          <p>Total Loot: $<span id="splitTotal"></span></p>
+          <p class="amount">
+            Loot Per Party Member: $<span id="memberShare"></span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+<section class="logic-panel">
+  <h2>Logic Explanation</h2>
+
+  <p>
+    I store the loot in an array so I can keep adding items while the page is
+    open. Each item is an object that keeps its name, value, and quantity
+    together. I added quantity so I can record three of the same treasure in
+    one row. When I click Remove, the app removes that entry from the array.
+  </p>
+
+  <p>
+    Before adding loot, I use if statements to check that the name has text,
+    the value is zero or more and can be entered in cents, and the quantity
+    is a whole number of at least one. If a check fails, the app shows a
+    message and leaves the array unchanged. I check the party size separately
+    so players can start collecting items before they know how many people
+    are playing.
+  </p>
+
+  <p>
+    Inside <code>updateUI()</code>, one loop multiplies each item's value in
+    cents by its quantity and adds the amounts to get the total used in both
+    sections. The other loop creates a table row for each treasure in the
+    array. Adding loot, removing loot, changing the party size, or clicking
+    Split Loot all call <code>updateUI()</code>, so the screen always shows
+    the current inventory and split.
+  </p>
+
+  <p>
+    If the array is empty, I show “No loot added,” hide both totals, and
+    disable Split Loot. Once the list has loot, I show the running total.
+    If the party size is a whole number of at least one, I divide the total
+    by the number of members, show each member's share, and enable Split Loot.
+    If someone clears the party size, I hide the split results and disable
+    the button, but the running total stays visible.
+  </p>
+</section>
+  </main>
+</body>
+</html>
